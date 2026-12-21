@@ -1,23 +1,35 @@
-// NOVA document - undoable property-set commands with drag coalescing.
+// NOVA document - typed property commands with safe drag coalescing.
 import type { Command } from '../core/command-types.ts';
-import type { NovaDocument } from '../project/types.ts';
+import type { Layer, NovaDocument } from '../project/types.ts';
 import { findLayer } from './ops.ts';
 
-export function makeSetProp(doc: NovaDocument, id: string, key: string, value: any): Command {
+type EditableLayerKey = Exclude<keyof Layer, 'id' | 'kind'>;
+
+export function makeSetProp<K extends EditableLayerKey>(
+  doc: NovaDocument,
+  id: string,
+  key: K,
+  value: Layer[K],
+): Command {
   const layer = findLayer(doc, id);
   if (!layer) throw new Error('NOVA_E_LAYER_NOT_FOUND');
-  const target = layer as any;
-  const before = target[key];
+  if (layer.locked && key !== 'locked') throw new Error('NOVA_E_LAYER_LOCKED');
+  const before = structuredClone(layer[key]);
+  const assertEditable = (): void => {
+    if (layer.locked && key !== 'locked') throw new Error('NOVA_E_LAYER_LOCKED');
+  };
+  let applyLatest = (): void => { assertEditable(); layer[key] = value; };
+
   return {
-    id: 'set:' + id + ':' + key,
-    label: 'Set ' + key,
-    mergeKey: 'set:' + id + ':' + key,
-    execute: () => { target[key] = value; },
-    undo: () => { target[key] = before; },
+    id: `set:${id}:${String(key)}`,
+    label: `Set ${String(key)}`,
+    mergeKey: `set:${id}:${String(key)}`,
+    execute: () => applyLatest(),
+    undo: () => { layer[key] = structuredClone(before) as Layer[K]; },
     mergeInto: (next: Command) => {
-      // Stack already verified same mergeKey. Apply the newer value;
-      // `before` stays from the FIRST command => one undo step per drag.
+      // Apply first. Only after success does redo behavior advance to the latest value.
       next.execute();
+      applyLatest = () => next.execute();
     },
   };
 }
