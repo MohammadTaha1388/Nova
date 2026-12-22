@@ -21,3 +21,16 @@ export function makeSetProp(doc: NovaDocument, id: string, key: string, value: a
     },
   };
 }
+
+// Convenience wrappers sharing the same coalescing semantics.
+export function makeRenameLayer(doc: NovaDocument, id: string, name: string): Command {
+  return makeSetProp(doc, id, 'name', name);
+}
+
+export function makeSetVisible(doc: NovaDocument, id: string, visible: boolean): Command {
+  return makeSetProp(doc, id, 'visible', visible);
+}
+
+export function makeSetLocked(doc: NovaDocument, id: string, locked: boolean): Command {
+  return makeSetProp(doc, id, 'locked', locked);
+}
