@@ -8,7 +8,12 @@
   "scripts": {
     "typecheck": "tsc --noEmit",
     "test": "node --test --experimental-strip-types \"tests/*.test.ts\"",
-    "check": "npm run typecheck && npm test"
+    "check": "npm run typecheck && npm test",
+    "demo": "node --experimental-strip-types src/cli.ts demo",
+    "demo-svg": "node --experimental-strip-types src/cli.ts demo-svg"
+  },
+  "bin": {
+    "nova": "src/cli.ts"
   },
   "devDependencies": {
     "typescript": "^5.8.0",
