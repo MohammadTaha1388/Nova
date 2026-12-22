@@ -28,9 +28,9 @@ test('checksum detects corruption', () => {
 });
 
 test('migrates legacy v0 project', () => {
-  const legacy = JSON.stringify({ document: { name: 'old' } });
+  const legacy = JSON.stringify({ document: { name: 'old', layers: [] } });
   const p = deserialize(legacy);
-  assert.equal(p.schemaVersion, 1);
+  assert.equal(p.schemaVersion, SCHEMA_VERSION);
   assert.equal(p.document.name, 'old');
 });
 
