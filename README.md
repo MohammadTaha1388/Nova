@@ -1,18 +1,30 @@
 # NOVA Studio
 
-Lightweight, offline-first, AI-native creative suite core. A zero-dependency
-TypeScript library providing the document model, undo/redo engine, and `.nova`
-project serialization format.
+Lightweight, offline-first, AI-native creative suite engine. A zero-dependency
+TypeScript library providing the document model, undo/redo engine, `.nova`
+project serialization, and an SVG renderer — now usable end-to-end via a CLI.
 
 ## Requirements
 
 - Node.js >= 20 (tested on 22)
 
-## Install
+## Quick start (CLI)
 
 ```bash
 npm install
+
+# Generate a sample .nova project file
+npm run demo > sample.nova
+
+# Render that project to SVG
+node --experimental-strip-types src/cli.ts svg sample.nova > sample.svg
+
+# Or render a built-in demo directly to SVG
+npm run demo-svg > demo.svg
 ```
+
+The SVG opens in any browser or editor and reflects the layer model:
+transforms, opacity, blend modes, shapes, text, and nested groups.
 
 ## Scripts
 
@@ -20,6 +32,8 @@ npm install
 npm run typecheck   # strict TypeScript check (tsc --noEmit)
 npm test           # unit tests via node --test
 npm run check      # typecheck + test together
+npm run demo       # sample .nova to stdout
+npm run demo-svg   # sample SVG to stdout
 ```
 
 ## Architecture
@@ -31,6 +45,21 @@ npm run check      # typecheck + test together
 - `src/project/` — `.nova` serialization (canonical JSON + FNV-1a checksum),
   safe deserialization with a versioned migration chain, and named snapshots.
 - `src/selection/` — ordered, deduplicated layer-id selection model.
+- `src/render/` — SVG renderer (`renderSvg`) for documents and projects.
+- `src/index.ts` — public API barrel. `src/cli.ts` — command-line entry point.
+
+## Library usage
+
+```ts
+import { createDocument, newLayer, renderSvg } from './src/index.ts';
+
+const doc = createDocument('poster', 800, 600);
+const box = newLayer('shape', 'box');
+box.shape = { type: 'rect', fill: '#3498db', stroke: 'none', strokeWidth: 0, width: 200, height: 100 };
+doc.layers.push(box);
+
+const svg = renderSvg(doc);
+```
 
 ## Data format
 
