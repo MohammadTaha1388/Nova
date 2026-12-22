@@ -22,11 +22,13 @@ export function fnv1a(input: string): string {
   return h.toString(16).padStart(8, '0');
 }
 
-export function serialize(project: NovaProject): string {
+export interface SerializeOptions { pretty?: boolean; }
+
+export function serialize(project: NovaProject, opts: SerializeOptions = {}): string {
   const json = canonicalStringify(project);
   const env: NovaEnvelope = {
     format: 'nova', schemaVersion: SCHEMA_VERSION,
     checksum: fnv1a(json), payload: project,
   };
-  return JSON.stringify(env, null, 2);
+  return JSON.stringify(env, null, opts.pretty === false ? undefined : 2);
 }
