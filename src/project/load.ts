@@ -14,6 +14,16 @@ const MIGRATIONS: Record<number, Migration> = {
       modifiedAt: new Date().toISOString(),
     },
   }),
+  1: (old) => ({
+    ...old,
+    schemaVersion: 2,
+    document: {
+      ...old.document,
+      layers: Array.isArray(old.document?.layers)
+        ? old.document.layers.map((l: any) => ({ blend: 'normal', ...l }))
+        : [],
+    },
+  }),
 };
 
 export function deserialize(raw: string): NovaProject {
